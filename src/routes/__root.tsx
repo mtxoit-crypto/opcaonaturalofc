@@ -141,7 +141,7 @@ function RootComponent() {
           Ir para o conteúdo
         </a>
         {isAdminPage ? null : <SiteHeader />}
-        <main id="conteudo" className="min-w-0 flex-1 overflow-x-clip">
+        <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 overflow-x-clip">
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </main>

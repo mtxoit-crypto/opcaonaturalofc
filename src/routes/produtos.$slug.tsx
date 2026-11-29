@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, MessageCircle, ShoppingBag, Loader2 } from "lucide-react";
@@ -13,6 +13,7 @@ import { ModelViewer } from "@/components/ModelViewer";
 import { ProductReviews } from "@/components/ProductReviews";
 import { ShippingCalculator } from "@/components/ShippingCalculator";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PhotoSpotlight } from "@/components/PhotoSpotlight";
 import {
   Accordion,
@@ -26,8 +27,11 @@ import { absoluteUrl, SITE_ORIGIN } from "@/lib/site";
 import { storeSettingsQuery, whatsappHref } from "@/lib/store";
 
 export const Route = createFileRoute("/produtos/$slug")({
-  loader: async ({ context, params }) =>
-    context.queryClient.ensureQueryData(productQuery(params.slug)),
+  loader: async ({ context, params }) => {
+    const product = await context.queryClient.ensureQueryData(productQuery(params.slug));
+    if (!product || !product.is_active) throw notFound();
+    return product;
+  },
   head: ({ params, loaderData }) => {
     const p = loaderData ?? null;
     const url = absoluteUrl(`/produtos/${params.slug}`);
@@ -108,8 +112,6 @@ export const Route = createFileRoute("/produtos/$slug")({
   component: ProductPage,
 });
 
-type MediaTab = "foto" | "modelo" | "video";
-
 function ProductVideo({ src, alt, poster }: { src: string; alt: string; poster?: string }) {
   const [hasError, setHasError] = useState(false);
 
@@ -137,7 +139,6 @@ function ProductVideo({ src, alt, poster }: { src: string; alt: string; poster?:
 function ProductPage() {
   const { slug } = Route.useParams();
   const navigate = useNavigate();
-  const [activeMediaTab, setActiveMediaTab] = useState<MediaTab>("foto");
   const loaded = Route.useLoaderData();
   const { data: product, isLoading } = useQuery({
     ...productQuery(slug),
@@ -155,19 +156,6 @@ function ProductPage() {
   const catalogVideo = catalogProductVideo(slug);
   const hasVideos = Boolean(catalogVideo) || videos.length > 0;
   const modelUrl = model?.url ?? product?.model_url ?? null;
-
-  useEffect(() => {
-    setActiveMediaTab("foto");
-  }, [slug]);
-
-  useEffect(() => {
-    if (
-      (activeMediaTab === "modelo" && !modelUrl) ||
-      (activeMediaTab === "video" && !hasVideos)
-    ) {
-      setActiveMediaTab("foto");
-    }
-  }, [activeMediaTab, modelUrl, hasVideos]);
 
   useEffect(() => {
     track({ name: "view_product", slug });
@@ -190,7 +178,7 @@ function ProductPage() {
     );
   }
 
-  if (!product) {
+  if (!product?.is_active) {
     return (
       <div className="mx-auto max-w-6xl px-5 py-20">
         <h1 className="text-3xl">Produto não encontrado</h1>
@@ -251,51 +239,62 @@ function ProductPage() {
       </nav>
 
       <div className="mt-6 grid items-start gap-10 md:grid-cols-2 md:gap-12">
-        <div className="space-y-4">
-          <div
-            className="flex gap-1 rounded-full bg-muted/50 p-1"
-            role="tablist"
-            aria-label="Mídia do produto"
-          >
-            {(
-              [
-                ["foto", "Foto", true],
-                ["modelo", "3D", Boolean(modelUrl)],
-                ["video", "Vídeo", hasVideos],
-              ] as const
-            )
-              .filter(([, , available]) => available)
-              .map(([value, label, available]) => (
-                <button
-                  key={value}
-                  type="button"
-                  role="tab"
-                  aria-selected={activeMediaTab === value}
-                  aria-controls={`product-media-${value}`}
-                  disabled={!available}
-                  onClick={() => setActiveMediaTab(value)}
-                  className={`flex-1 rounded-full px-3 py-2 text-sm transition-colors ${
-                    activeMediaTab === value
-                      ? "bg-card text-foreground shadow-sm"
-                      : "text-muted-foreground"
-                  } ${!available ? "cursor-not-allowed opacity-45" : "hover:text-foreground"}`}
-                >
-                  {label}
-                </button>
-              ))}
-          </div>
+        <Tabs key={slug} defaultValue="foto" activationMode="manual" className="space-y-4">
+          <TabsList className="flex h-11 w-full rounded-full" aria-label="Mídia do produto">
+            <TabsTrigger value="foto" className="h-full flex-1 rounded-full">
+              Foto
+            </TabsTrigger>
+            {modelUrl ? (
+              <TabsTrigger value="modelo" className="h-full flex-1 rounded-full">
+                3D
+              </TabsTrigger>
+            ) : null}
+            {hasVideos ? (
+              <TabsTrigger value="video" className="h-full flex-1 rounded-full">
+                Vídeo
+              </TabsTrigger>
+            ) : null}
+          </TabsList>
 
-          <div id={`product-media-${activeMediaTab}`} role="tabpanel">
-            {activeMediaTab === "foto" ? (
-              <>
-                {photo ? (
-                  <PhotoSpotlight
-                    src={photo}
-                    alt={`Foto do pote de ${p.name}, suplemento natural Opção Natural em cápsulas`}
-                    className="min-h-[320px] w-full sm:min-h-[420px]"
-                    imgClassName="min-h-[320px] p-6 sm:min-h-[420px]"
+          <TabsContent value="foto">
+            {photo ? (
+              <PhotoSpotlight
+                src={photo}
+                alt={`Foto do pote de ${p.name}, suplemento natural Opção Natural em cápsulas`}
+                className="min-h-[320px] w-full sm:min-h-[420px]"
+                imgClassName="min-h-[320px] p-6 sm:min-h-[420px]"
+              />
+            ) : (
+              <JarViewer
+                jarColor={p.jar_color}
+                lidColor={p.lid_color}
+                capsuleColor={p.capsule_color}
+                capsuleCount={p.capsule_count}
+                name={p.name}
+                dosage={p.dosage ?? undefined}
+                subtitle={p.subtitle ?? undefined}
+                imageUrl={p.image_url ?? undefined}
+              />
+            )}
+            {galleryPhotos.length > 0 ? (
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                {galleryPhotos.map((m, index) => (
+                  <img
+                    key={m.id}
+                    src={m.url}
+                    alt={m.alt?.trim() || `Foto adicional ${index + 1} do pote de ${p.name}`}
+                    loading="lazy"
+                    className="w-full rounded-xl bg-sand object-cover"
                   />
-                ) : (
+                ))}
+              </div>
+            ) : null}
+          </TabsContent>
+          {modelUrl ? (
+            <TabsContent value="modelo">
+              <ModelViewer
+                url={modelUrl}
+                fallback={
                   <JarViewer
                     jarColor={p.jar_color}
                     lidColor={p.lid_color}
@@ -304,74 +303,31 @@ function ProductPage() {
                     name={p.name}
                     dosage={p.dosage ?? undefined}
                     subtitle={p.subtitle ?? undefined}
-                    imageUrl={p.image_url ?? undefined}
+                    imageUrl={photo || p.image_url || undefined}
                   />
-                )}
-                {galleryPhotos.length > 0 ? (
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    {galleryPhotos.map((m, index) => (
-                      <img
-                        key={m.id}
-                        src={m.url}
-                        alt={m.alt?.trim() || `Foto adicional ${index + 1} do pote de ${p.name}`}
-                        loading="lazy"
-                        className="w-full rounded-xl bg-sand object-cover"
-                      />
-                    ))}
-                  </div>
-                ) : null}
-              </>
-            ) : null}
-            {activeMediaTab === "modelo" ? (
-              modelUrl ? (
-                <ModelViewer
-                  url={modelUrl}
-                  fallback={
-                    <JarViewer
-                      jarColor={p.jar_color}
-                      lidColor={p.lid_color}
-                      capsuleColor={p.capsule_color}
-                      capsuleCount={p.capsule_count}
-                      name={p.name}
-                      dosage={p.dosage ?? undefined}
-                      subtitle={p.subtitle ?? undefined}
-                      imageUrl={photo || p.image_url || undefined}
-                    />
-                  }
+                }
+              />
+            </TabsContent>
+          ) : null}
+          {hasVideos ? (
+            <TabsContent value="video" className="space-y-4">
+              {catalogVideo ? (
+                <ProductVideo
+                  key={catalogVideo.src}
+                  {...catalogVideo}
+                  alt={`Vídeo do pote de ${p.name}`}
                 />
-              ) : (
-                <JarViewer
-                  jarColor={p.jar_color}
-                  lidColor={p.lid_color}
-                  capsuleColor={p.capsule_color}
-                  capsuleCount={p.capsule_count}
-                  name={p.name}
-                  dosage={p.dosage ?? undefined}
-                  subtitle={p.subtitle ?? undefined}
-                  imageUrl={photo || p.image_url || undefined}
+              ) : null}
+              {videos.map((video, index) => (
+                <ProductVideo
+                  key={video.id}
+                  src={video.url}
+                  alt={video.alt?.trim() || `Vídeo ${index + 1} de ${p.name}`}
                 />
-              )
-            ) : null}
-            {activeMediaTab === "video" ? (
-              <div className="space-y-4">
-                {catalogVideo ? (
-                  <ProductVideo
-                    key={catalogVideo.src}
-                    {...catalogVideo}
-                    alt={`Vídeo do pote de ${p.name}`}
-                  />
-                ) : null}
-                {videos.map((video, index) => (
-                  <ProductVideo
-                    key={video.id}
-                    src={video.url}
-                    alt={video.alt?.trim() || `Vídeo ${index + 1} de ${p.name}`}
-                  />
-                ))}
-              </div>
-            ) : null}
-          </div>
-        </div>
+              ))}
+            </TabsContent>
+          ) : null}
+        </Tabs>
 
         <div className="space-y-8">
           <header>

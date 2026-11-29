@@ -127,7 +127,7 @@ function Index() {
           className="aspect-video w-full rounded-3xl bg-sand"
           controls
           playsInline
-          preload="metadata"
+          preload="none"
           poster="/videos/opcao-natural.jpg"
           src="/videos/opcao-natural-30s.mp4"
         />
