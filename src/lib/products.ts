@@ -1,3 +1,4 @@
+import { isWithdrawnProduct } from "@/lib/catalog-exclusions";
 import { supabase } from "@/integrations/supabase/client";
 
 export type Product = {
@@ -336,8 +337,8 @@ export const productsQuery = {
       ascending: true,
     });
     if (error) throw error;
-    if (!data?.length) return localCatalog();
-    return data as Product[];
+    const products = data?.length ? (data as Product[]) : localCatalog();
+    return products.filter((product) => !isWithdrawnProduct(product.slug));
   },
 };
 
@@ -357,6 +358,7 @@ export const adminProductsQuery = (enabled = false) => ({
 export const productQuery = (slug: string) => ({
   queryKey: ["product", slug],
   queryFn: async (): Promise<Product | null> => {
+    if (isWithdrawnProduct(slug)) return null;
     const { data, error } = await supabase.from("products").select(COLUMNS).eq("slug", slug).maybeSingle();
     if (error) throw error;
     if (data) return data as Product;

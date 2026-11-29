@@ -128,8 +128,8 @@ function Index() {
           controls
           playsInline
           preload="none"
-          poster="/videos/opcao-natural.jpg"
-          src="/videos/opcao-natural-30s.mp4"
+          poster="/videos/opcao-natural.jpg?v=20261129"
+          src="/videos/opcao-natural-30s.mp4?v=20261129"
         />
       </section>
       <Differentials />

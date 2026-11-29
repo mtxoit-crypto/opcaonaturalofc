@@ -1,3 +1,4 @@
+import { isWithdrawnProduct } from "@/lib/catalog-exclusions";
 import { supabase } from "@/integrations/supabase/client";
 import { checkoutEndpoint } from "@/lib/site";
 import { productsQuery, type Product } from "@/lib/products";
@@ -128,7 +129,9 @@ export const kitsQuery = {
       const existing = bySlug.get(local.slug);
       if (!existing && !managedSlugs.includes(local.slug)) bySlug.set(local.slug, local);
     }
-    return [...bySlug.values()].sort((a, b) => a.sort_order - b.sort_order);
+    return [...bySlug.values()]
+      .filter((kit) => kit.items.every((item) => !isWithdrawnProduct(item.product.slug)))
+      .sort((a, b) => a.sort_order - b.sort_order);
   },
 };
 

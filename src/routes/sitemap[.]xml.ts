@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { isWithdrawnProduct } from "@/lib/catalog-exclusions";
 import { SITE_ORIGIN } from "@/lib/site";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           .order("sort_order", { ascending: true });
 
         for (const p of data ?? []) {
-          if (p.is_active) {
+          if (p.is_active && !isWithdrawnProduct(p.slug)) {
             entries.push({ path: `/produtos/${p.slug}`, changefreq: "weekly", priority: "0.7" });
           }
         }

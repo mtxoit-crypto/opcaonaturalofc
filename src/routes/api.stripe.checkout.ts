@@ -1,3 +1,4 @@
+import { isWithdrawnProduct } from "@/lib/catalog-exclusions";
 import { createFileRoute } from "@tanstack/react-router";
 import { isStripeCheckoutUrl, LOVABLE_STOREFRONT_ORIGIN, SITE_ORIGIN } from "@/lib/site";
 import { stripeModeForSecret } from "@/lib/stripe-webhook";
@@ -182,6 +183,7 @@ export const Route = createFileRoute("/api/stripe/checkout")({
             if (
               !product ||
               !product.is_active ||
+              isWithdrawnProduct(slug) ||
               product.price === null ||
               Number(product.price) <= 0
             ) {
