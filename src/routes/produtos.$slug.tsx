@@ -7,6 +7,7 @@ import { productQuery, productsQuery, productPhoto } from "@/lib/products";
 import { productMediaQuery } from "@/lib/media";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { formatMoney } from "@/lib/money";
+import { catalogProductVideo } from "@/lib/product-videos";
 import { JarViewer } from "@/components/JarViewer";
 import { ModelViewer } from "@/components/ModelViewer";
 import { ProductReviews } from "@/components/ProductReviews";
@@ -109,7 +110,7 @@ export const Route = createFileRoute("/produtos/$slug")({
 
 type MediaTab = "foto" | "modelo" | "video";
 
-function ProductVideo({ src, alt }: { src: string; alt: string }) {
+function ProductVideo({ src, alt, poster }: { src: string; alt: string; poster?: string }) {
   const [hasError, setHasError] = useState(false);
 
   return (
@@ -119,6 +120,7 @@ function ProductVideo({ src, alt }: { src: string; alt: string }) {
         controls
         playsInline
         preload="metadata"
+        poster={poster}
         aria-label={alt}
         onError={() => setHasError(true)}
         className="w-full rounded-xl bg-sand"
@@ -150,6 +152,8 @@ function ProductPage() {
   const { data: reviews } = useQuery(reviewsQuery(mediaId));
   const model = (media ?? []).find((m) => m.media_type === "model");
   const videos = (media ?? []).filter((m) => m.media_type === "video");
+  const catalogVideo = catalogProductVideo(slug);
+  const hasVideos = Boolean(catalogVideo) || videos.length > 0;
   const modelUrl = model?.url ?? product?.model_url ?? null;
 
   useEffect(() => {
@@ -159,11 +163,11 @@ function ProductPage() {
   useEffect(() => {
     if (
       (activeMediaTab === "modelo" && !modelUrl) ||
-      (activeMediaTab === "video" && videos.length === 0)
+      (activeMediaTab === "video" && !hasVideos)
     ) {
       setActiveMediaTab("foto");
     }
-  }, [activeMediaTab, modelUrl, videos.length]);
+  }, [activeMediaTab, modelUrl, hasVideos]);
 
   useEffect(() => {
     track({ name: "view_product", slug });
@@ -257,7 +261,7 @@ function ProductPage() {
               [
                 ["foto", "Foto", true],
                 ["modelo", "3D", Boolean(modelUrl)],
-                ["video", "Vídeo", videos.length > 0],
+                ["video", "Vídeo", hasVideos],
               ] as const
             )
               .filter(([, , available]) => available)
@@ -350,6 +354,13 @@ function ProductPage() {
             ) : null}
             {activeMediaTab === "video" ? (
               <div className="space-y-4">
+                {catalogVideo ? (
+                  <ProductVideo
+                    key={catalogVideo.src}
+                    {...catalogVideo}
+                    alt={`Vídeo do pote de ${p.name}`}
+                  />
+                ) : null}
                 {videos.map((video, index) => (
                   <ProductVideo
                     key={video.id}

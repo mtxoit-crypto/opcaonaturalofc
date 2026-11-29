@@ -118,6 +118,20 @@ function Index() {
           </div>
         </section>
       ) : null}
+      <section className="mx-auto max-w-6xl px-5 py-12" aria-labelledby="catalog-video-title">
+        <h2 id="catalog-video-title" className="text-display mb-5 text-3xl">
+          Conheça os produtos da Opção Natural
+        </h2>
+        <video
+          aria-labelledby="catalog-video-title"
+          className="aspect-video w-full rounded-3xl bg-sand"
+          controls
+          playsInline
+          preload="metadata"
+          poster="/videos/opcao-natural.jpg"
+          src="/videos/opcao-natural-30s.mp4"
+        />
+      </section>
       <Differentials />
       <HomeReviews />
       <HomeFaq />
