@@ -4,4 +4,4 @@ Disallow: /admin
 Disallow: /auth
 Disallow: /checkout
 
-Sitemap: https://opcaonaturalofc.lovable.app/sitemap.xml
+Sitemap: https://opcaonaturalofc.mtxoit.workers.dev/sitemap.xml
