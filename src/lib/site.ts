@@ -35,7 +35,7 @@ export function whatsappLink(
 }
 
 /** Imagem social: foto real do catálogo até existir um OG dedicado. */
-export const DEFAULT_OG_IMAGE = absoluteUrl("/produtos/ginseng.png");
+export const DEFAULT_OG_IMAGE = absoluteUrl("/produtos/ginseng.jpg");
 
 export function isStripeCheckoutUrl(value: unknown): value is string {
   if (typeof value !== "string") return false;
