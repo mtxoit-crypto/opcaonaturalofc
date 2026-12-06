@@ -88,7 +88,7 @@ export function FeaturedProducts() {
                 key={product.id}
                 className="lift-card surface-card group flex min-w-0 flex-col overflow-hidden p-3 sm:p-4"
               >
-                <Link to="/produtos/$slug" params={{ slug: product.slug }} className="block">
+                <Link to="/produtos/$slug" params={{ slug: product.slug }} className="block flex-1">
                   <img
                     src={productPhoto(product)}
                     alt={`Embalagem de ${product.name}`}
@@ -110,11 +110,14 @@ export function FeaturedProducts() {
                     </p>
                   ) : null}
                 </Link>
-                {product.price !== null ? (
-                  <p className="mb-3 mt-2 text-lg font-semibold text-foreground">
-                    {formatPrice(product.price)}
+                <div className="mb-3 mt-3 space-y-1 border-t pt-3">
+                  <p className="text-sm text-muted-foreground">
+                    {available ? "Em estoque" : "Indisponível"}
                   </p>
-                ) : null}
+                  <p className="text-lg font-semibold tabular-nums">
+                    {product.price !== null ? formatPrice(product.price) : "Preço indisponível"}
+                  </p>
+                </div>
                 <Button
                   className="mt-auto min-h-11 w-full gap-1 px-1.5 sm:gap-2 sm:px-3"
                   disabled={!available || cartLoading}
@@ -125,7 +128,7 @@ export function FeaturedProducts() {
                   ) : (
                     <ShoppingBag className="hidden size-4 sm:block" aria-hidden />
                   )}
-                  {available ? "Comprar" : "Indisponível"}
+                  Comprar
                 </Button>
               </article>
             );

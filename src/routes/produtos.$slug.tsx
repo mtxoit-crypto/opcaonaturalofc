@@ -261,8 +261,8 @@ function ProductPage() {
               <PhotoSpotlight
                 src={photo}
                 alt={`Foto do pote de ${p.name}, suplemento natural Opção Natural em cápsulas`}
-                className="min-h-[320px] w-full sm:min-h-[420px]"
-                imgClassName="min-h-[320px] p-6 sm:min-h-[420px]"
+                className="w-full"
+                imgClassName="h-60 p-4 sm:h-[420px] sm:p-6"
               />
             ) : (
               <JarViewer
@@ -348,18 +348,40 @@ function ProductPage() {
             <h2 id="product-buy" className="sr-only">
               Compra
             </h2>
-            <p className="text-3xl font-semibold tracking-tight text-accent">
-              {formatMoney(price)}
+            <p className="text-3xl font-semibold tracking-tight tabular-nums">
+              {variant || p.price != null ? formatMoney(price) : "Preço indisponível"}
             </p>
             <p
               className={`text-sm font-medium ${buyable ? "text-foreground" : "text-muted-foreground"}`}
             >
-              {buyable ? "Disponível" : "Esgotado"}
+              {buyable ? "Disponível" : "Indisponível para compra"}
             </p>
-            <p className="text-sm text-muted-foreground">
-              Pagamento seguro processado pela Stripe. Frete calculado antes do pagamento.
-            </p>
-            <div className="flex flex-wrap gap-3 pt-1">
+            {(p.capsule_count > 0 || p.dosage) && (
+              <dl className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-3 rounded-xl bg-sand/60 p-3">
+                {p.capsule_count > 0 && (
+                  <div>
+                    <dt className="text-sm text-muted-foreground">Quantidade</dt>
+                    <dd className="font-medium">{p.capsule_count} cápsulas</dd>
+                  </div>
+                )}
+                {p.dosage && (
+                  <div>
+                    <dt className="text-sm text-muted-foreground">Modo de uso</dt>
+                    <dd className="font-medium">{p.dosage}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+              <p className="text-muted-foreground">Pagamento processado pela Stripe.</p>
+              <a
+                href="#product-shipping"
+                className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+              >
+                Calcular frete
+              </a>
+            </div>
+            <div className="grid gap-2 pt-1 sm:flex sm:flex-wrap">
               <Button
                 size="lg"
                 variant="outline"
@@ -383,9 +405,6 @@ function ProductPage() {
                 Comprar agora
               </Button>
             </div>
-            {!buyable ? (
-              <p className="text-sm text-muted-foreground">Produto temporariamente esgotado.</p>
-            ) : null}
           </section>
 
           <section aria-labelledby="product-shipping">
@@ -418,22 +437,6 @@ function ProductPage() {
               </ul>
             </section>
           ) : null}
-
-          <section aria-labelledby="product-details" className="grid grid-cols-2 gap-3">
-            <h2 id="product-details" className="sr-only">
-              Quantidade e modo de uso
-            </h2>
-            <div className="surface-card p-4">
-              <p className="text-xs uppercase tracking-wide text-muted-foreground">Quantidade</p>
-              <p className="mt-1 text-lg font-medium">{p.capsule_count} cápsulas</p>
-            </div>
-            {p.dosage ? (
-              <div className="surface-card p-4">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Modo de uso</p>
-                <p className="mt-1 text-lg font-medium leading-snug">{p.dosage}</p>
-              </div>
-            ) : null}
-          </section>
 
           <section
             aria-labelledby="product-care"
