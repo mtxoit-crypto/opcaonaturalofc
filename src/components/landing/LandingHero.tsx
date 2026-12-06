@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { useAddToCart } from "@/hooks/useAddToCart";
 import { formatMoney } from "@/lib/money";
@@ -15,23 +14,22 @@ export function LandingHero({ product }: { product: Product | undefined }) {
   const buyable = Boolean(variant?.availableForSale);
 
   return (
-    <section className="overflow-hidden border-b border-border bg-sand">
+    <section className="grain-bg overflow-hidden border-b border-border bg-sand">
       <div className="mx-auto grid max-w-6xl gap-7 px-5 py-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:items-center md:gap-14 md:py-16">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-primary">Opção Natural</p>
-          <h1 className="text-display mt-3 max-w-[20ch] text-[2.2rem] leading-[1.04] sm:text-[3rem] lg:text-[4.15rem]">
+          <h1 className="text-display max-w-[20ch] text-[2.2rem] leading-[1.04] sm:text-[3rem] lg:text-[4.15rem]">
             Suplementos em cápsulas para o seu dia a dia
           </h1>
           <p className="mt-5 max-w-[44ch] text-base leading-relaxed text-muted-foreground sm:text-lg">
             Compare os produtos por preço e quantidade de cápsulas, ou escolha um kit pronto.
           </p>
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             <Button asChild className="min-h-11">
               <Link
                 to="/produtos"
                 onClick={() => track({ name: "click_hero_cta", cta: "primary" })}
               >
-                Ver produtos <ArrowRight aria-hidden />
+                Ver produtos
               </Link>
             </Button>
             <Button asChild variant="outline" className="min-h-11">
@@ -87,7 +85,13 @@ export function LandingHero({ product }: { product: Product | undefined }) {
                 <p className="text-display text-xl leading-tight">{product.name}</p>
                 <p className="mt-1 font-medium">
                   {price != null ? formatMoney(price) : null}
-                  <span className="ml-2 text-sm text-primary-foreground/80">
+                  <span
+                    className={
+                      price == null
+                        ? "text-sm text-primary-foreground/80"
+                        : "ml-2 text-sm text-primary-foreground/80"
+                    }
+                  >
                     {product.capsule_count} cápsulas
                   </span>
                 </p>
